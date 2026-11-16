@@ -1,11 +1,22 @@
-const SPOON_KEY = process.env.NEXT_PUBLIC_SPOONACULAR_API_KEY || "";
+import type {
+  RecipeDetail,
+  SearchOptions,
+  SearchResult,
+} from "./types";
+
+const SPOON_KEY: string = process.env.NEXT_PUBLIC_SPOONACULAR_API_KEY || "";
 const PAGE_SIZE = 9;
 
 function hasSpoonacular() {
   return Boolean(SPOON_KEY && SPOON_KEY !== "your_api_key_here");
 }
 
-async function spoonacularSearch({ query, diet, sort, offset }) {
+async function spoonacularSearch({
+  query,
+  diet,
+  sort,
+  offset,
+}: SearchOptions): Promise<SearchResult> {
   const params = new URLSearchParams({
     apiKey: SPOON_KEY,
     number: String(PAGE_SIZE),
@@ -30,7 +41,7 @@ async function spoonacularSearch({ query, diet, sort, offset }) {
   return {
     total: data.totalResults || 0,
     pageSize: PAGE_SIZE,
-    results: (data.results || []).map((item) => ({
+    results: (data.results || []).map((item: any) => ({
       id: String(item.id),
       title: item.title,
       image: item.image,
@@ -40,7 +51,7 @@ async function spoonacularSearch({ query, diet, sort, offset }) {
   };
 }
 
-async function spoonacularDetail(id) {
+async function spoonacularDetail(id: string): Promise<RecipeDetail> {
   const res = await fetch(
     `https://api.spoonacular.com/recipes/${id}/information?apiKey=${SPOON_KEY}`
   );
@@ -51,11 +62,11 @@ async function spoonacularDetail(id) {
 
   const item = await res.json();
   const steps =
-    item.analyzedInstructions?.[0]?.steps?.map((s) => s.step) ||
+    item.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) ||
     (item.instructions
       ? stripHtml(item.instructions)
           .split(/\n+|(?<=\.)\s+/)
-          .map((s) => s.trim())
+          .map((s: string) => s.trim())
           .filter(Boolean)
       : []);
 
@@ -67,14 +78,17 @@ async function spoonacularDetail(id) {
     readyInMinutes: item.readyInMinutes,
     servings: item.servings,
     ingredients: (item.extendedIngredients || []).map(
-      (ing) => ing.original || ing.name
+      (ing: any) => ing.original || ing.name
     ),
     steps,
     source: "spoonacular",
   };
 }
 
-async function mealDbSearch({ query, offset }) {
+async function mealDbSearch({
+  query,
+  offset,
+}: SearchOptions): Promise<SearchResult> {
   const q = query || "pasta";
   const res = await fetch(
     `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`
@@ -89,7 +103,7 @@ async function mealDbSearch({ query, offset }) {
     total: all.length,
     pageSize: PAGE_SIZE,
     demoMode: true,
-    results: slice.map((item) => ({
+    results: slice.map((item: any) => ({
       id: String(item.idMeal),
       title: item.strMeal,
       image: item.strMealThumb,
@@ -99,7 +113,7 @@ async function mealDbSearch({ query, offset }) {
   };
 }
 
-async function mealDbDetail(id) {
+async function mealDbDetail(id: string): Promise<RecipeDetail> {
   const res = await fetch(
     `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${encodeURIComponent(id)}`
   );
@@ -108,7 +122,7 @@ async function mealDbDetail(id) {
   const item = data.meals?.[0];
   if (!item) throw new Error("Recipe not found");
 
-  const ingredients = [];
+  const ingredients: string[] = [];
   for (let i = 1; i <= 20; i++) {
     const name = item[`strIngredient${i}`];
     const measure = item[`strMeasure${i}`];
@@ -119,7 +133,7 @@ async function mealDbDetail(id) {
 
   const steps = (item.strInstructions || "")
     .split(/\r?\n+/)
-    .map((s) => s.trim())
+    .map((s: string) => s.trim())
     .filter(Boolean);
 
   return {
@@ -135,14 +149,16 @@ async function mealDbDetail(id) {
   };
 }
 
-export function stripHtml(html) {
+export function stripHtml(html: string): string {
   return String(html)
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export async function searchRecipes(options) {
+export async function searchRecipes(
+  options: SearchOptions
+): Promise<SearchResult> {
   if (hasSpoonacular()) {
     try {
       return await spoonacularSearch(options);
@@ -153,7 +169,7 @@ export async function searchRecipes(options) {
   return mealDbSearch(options);
 }
 
-export async function getRecipeById(id) {
+export async function getRecipeById(id: string): Promise<RecipeDetail> {
   if (hasSpoonacular() && !String(id).startsWith("m-")) {
     try {
       return await spoonacularDetail(id);

@@ -1,7 +1,8 @@
 import Link from "next/link";
+import type { RecipeSummary } from "../lib/types";
 import styles from "./RecipeCard.module.css";
 
-export default function RecipeCard({ recipe }) {
+export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
   return (
     <article className={styles.card}>
       <div className={styles.imageWrap}>

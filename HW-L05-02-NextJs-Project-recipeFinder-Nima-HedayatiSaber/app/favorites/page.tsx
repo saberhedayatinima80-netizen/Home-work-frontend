@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { FavoriteItem } from "../../lib/types";
 import { getFavorites, removeFavorite } from "../../lib/favorites";
 import styles from "./page.module.css";
 
 export default function FavoritesPage() {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState<FavoriteItem[]>([]);
 
   useEffect(() => {
     setItems(getFavorites());
   }, []);
 
-  function onRemove(id) {
+  function onRemove(id: string) {
     setItems(removeFavorite(id));
   }
 

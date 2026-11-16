@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import RecipeCard from "../../components/RecipeCard";
 import SearchBar from "../../components/SearchBar";
+import type { SearchResult } from "../../lib/types";
 import { PAGE_SIZE, searchRecipes } from "../../lib/api";
 import styles from "./page.module.css";
 
@@ -16,7 +17,11 @@ function SearchInner() {
   const sort = searchParams.get("sort") || "";
   const page = Math.max(1, Number(searchParams.get("page") || 1));
 
-  const [data, setData] = useState({ results: [], total: 0, pageSize: PAGE_SIZE });
+  const [data, setData] = useState<SearchResult>({
+    results: [],
+    total: 0,
+    pageSize: PAGE_SIZE,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -53,7 +58,7 @@ function SearchInner() {
     };
   }, [query, diet, sort, page]);
 
-  function updateParam(key, value) {
+  function updateParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
     if (value) params.set(key, value);
     else params.delete(key);
@@ -61,7 +66,7 @@ function SearchInner() {
     router.push(`/search?${params.toString()}`);
   }
 
-  function goToPage(nextPage) {
+  function goToPage(nextPage: number) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(nextPage));
     router.push(`/search?${params.toString()}`);

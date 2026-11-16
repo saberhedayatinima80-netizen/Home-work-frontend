@@ -1,4 +1,6 @@
 import { Poppins } from "next/font/google";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Navbar from "../components/Navbar";
 import "./globals.css";
 
@@ -8,12 +10,12 @@ const poppins = Poppins({
   variable: "--font-poppins",
 });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "HW-L05-02-NextJs-Project-recipeFinder-Nima-HedayatiSaber",
   description: "Recipe Finder app with search, details, and favorites",
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className={poppins.variable}>

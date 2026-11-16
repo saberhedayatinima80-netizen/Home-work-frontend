@@ -1,18 +1,24 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import styles from "./SearchBar.module.css";
+
+interface SearchBarProps {
+  initialQuery?: string;
+  large?: boolean;
+  placeholder?: string;
+}
 
 export default function SearchBar({
   initialQuery = "",
   large = false,
   placeholder = "مواد اولیه یا نام غذا را جستجو کنید...",
-}) {
+}: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
 
-  function onSubmit(e) {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const q = query.trim();
     const params = new URLSearchParams();

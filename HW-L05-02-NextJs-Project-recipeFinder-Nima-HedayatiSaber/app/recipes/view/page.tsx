@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getRecipeById } from "../../../lib/api";
 import { isFavorite, toggleFavorite } from "../../../lib/favorites";
+import type { RecipeDetail } from "../../../lib/types";
 import styles from "./page.module.css";
 
 function RecipeDetailInner() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
-  const [recipe, setRecipe] = useState(null);
+  const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
