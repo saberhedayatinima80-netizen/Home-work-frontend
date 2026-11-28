@@ -6,11 +6,18 @@
   <meta name="theme-color" content="#0a0a0c" />
   <title>ساعت کاری | Batman Timesheet</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div class="bat-glow"></div>
   <div class="bat-symbol" aria-hidden="true">🦇</div>
+  <button type="button" id="winterTheme" class="winter-toggle" aria-pressed="false">
+    <span aria-hidden="true">❄</span>
+    <span>زمستان</span>
+  </button>
+  <div class="snow" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
 
   <main class="app">
     <header class="hero">
@@ -24,11 +31,10 @@
       <div class="field-row">
         <input
           id="hourlyWage"
-          type="number"
+          type="text"
           inputmode="numeric"
-          min="0"
-          step="1000"
-          placeholder="مثلاً 250000"
+          autocomplete="off"
+          placeholder="مثلاً ۲۵۰٬۰۰۰"
         />
         <span class="unit">تومان / ساعت</span>
       </div>
@@ -38,9 +44,13 @@
     <section class="panel form-panel">
       <h2>ثبت ساعت ورود و خروج</h2>
       <form id="entryForm" class="form-grid">
-        <label>
+        <label class="date-field">
           تاریخ
-          <input id="workDate" type="date" required />
+          <span class="shamsi-date">
+            <select id="jy" aria-label="سال" required></select>
+            <select id="jm" aria-label="ماه" required></select>
+            <select id="jd" aria-label="روز" required></select>
+          </span>
         </label>
         <label>
           ساعت ورود
@@ -50,7 +60,6 @@
           ساعت خروج
           <input id="checkOut" type="time" required />
         </label>
-        <button type="submit" class="btn primary">افزودن به جدول</button>
       </form>
       <p id="formError" class="error" hidden></p>
     </section>
@@ -60,6 +69,9 @@
         <h2>جدول کارکرد</h2>
         <button id="clearAll" type="button" class="btn ghost">پاک کردن همه</button>
       </div>
+      <button type="submit" form="entryForm" class="btn primary table-add">افزودن به جدول</button>
+
+      <div id="cards" class="cards"></div>
 
       <div class="table-wrap">
         <table>
@@ -94,6 +106,6 @@
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>

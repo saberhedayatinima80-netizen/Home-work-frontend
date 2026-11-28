@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #07070a;
   --panel: #111218;
   --panel-2: #171821;
@@ -21,6 +22,8 @@
 html,
 body {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -115,21 +118,37 @@ body {
 }
 
 .field-row input,
-.form-grid input {
+.form-grid input,
+.form-grid select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   background: #0c0d12;
   border: 1px solid #32364a;
   color: var(--text);
   border-radius: 14px;
   padding: 14px 14px;
   font: inherit;
+  font-size: 16px;
   outline: none;
+  color-scheme: dark;
 }
 
 .field-row input:focus,
-.form-grid input:focus {
+.form-grid input:focus,
+.form-grid select:focus {
   border-color: var(--yellow);
   box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.15);
+}
+
+.date-field {
+  grid-column: 1 / -1;
+}
+
+.shamsi-date {
+  display: grid;
+  grid-template-columns: 0.85fr 1.35fr 0.7fr;
+  gap: 8px;
 }
 
 .unit {
@@ -154,6 +173,7 @@ body {
 .form-grid label {
   display: grid;
   gap: 8px;
+  min-width: 0;
   font-size: 0.9rem;
   color: var(--muted);
 }
@@ -217,6 +237,86 @@ body {
 
 .table-head h2 {
   margin-bottom: 0;
+}
+
+.table-add {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.cards {
+  display: none;
+}
+
+.day-card {
+  background: #0c0d12;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.day-top,
+.day-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.day-date {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.day-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.time-box {
+  background: #12131a;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.time-box span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.time-box b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.day-foot {
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid #232635;
+}
+
+.day-hours {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.day-pay {
+  color: var(--yellow);
+  font-weight: 800;
+}
+
+.empty-card {
+  color: var(--muted);
+  text-align: center;
+  padding: 22px 8px;
 }
 
 .table-wrap {
@@ -302,11 +402,21 @@ tbody tr:hover {
 
 @media (max-width: 720px) {
   body {
-    padding: 14px 10px 28px;
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 18px;
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-grid label:first-child,
+  .form-grid .btn {
+    grid-column: 1 / -1;
   }
 
   .field-row {
@@ -322,7 +432,108 @@ tbody tr:hover {
     flex-wrap: wrap;
   }
 
-  table {
-    min-width: 560px;
+  .table-wrap {
+    display: none;
+  }
+
+  .cards {
+    display: grid;
+    gap: 10px;
+  }
+
+  .btn.primary {
+    min-height: 48px;
+    width: 100%;
+  }
+
+  .btn.danger {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+}
+
+.winter-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid rgba(214, 232, 246, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 14, 18, 0.72);
+  color: #d7e7f3;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.winter-toggle[aria-pressed="true"] {
+  background: rgba(186, 220, 242, 0.22);
+  border-color: rgba(214, 236, 250, 0.55);
+}
+
+.snow {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.snow i {
+  position: absolute;
+  top: -6px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+  animation: snow-fall linear infinite;
+}
+
+.snow i:nth-child(1) { left: 8%; animation-duration: 11s; animation-delay: -2s; }
+.snow i:nth-child(2) { left: 22%; width: 2px; height: 2px; animation-duration: 14s; animation-delay: -7s; }
+.snow i:nth-child(3) { left: 37%; animation-duration: 9s; animation-delay: -4s; }
+.snow i:nth-child(4) { left: 51%; width: 2px; height: 2px; animation-duration: 13s; animation-delay: -9s; }
+.snow i:nth-child(5) { left: 64%; animation-duration: 12s; animation-delay: -1s; }
+.snow i:nth-child(6) { left: 76%; width: 2px; height: 2px; animation-duration: 15s; animation-delay: -6s; }
+.snow i:nth-child(7) { left: 88%; animation-duration: 10s; animation-delay: -3s; }
+.snow i:nth-child(8) { left: 95%; width: 2px; height: 2px; animation-duration: 16s; animation-delay: -11s; }
+
+@keyframes snow-fall {
+  to { transform: translateY(105vh); }
+}
+
+body.theme-winter {
+  background:
+    radial-gradient(circle at top, rgba(186, 220, 242, 0.16), transparent 34%),
+    linear-gradient(180deg, #10161c 0%, #07090c 100%);
+}
+
+body.theme-winter .bat-glow {
+  background: radial-gradient(circle, rgba(186, 220, 242, 0.22), transparent 65%);
+}
+
+body.theme-winter .snow {
+  display: block;
+}
+
+@media (max-width: 380px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid label:first-child {
+    grid-column: auto;
+  }
+
+  .day-times {
+    grid-template-columns: 1fr;
   }
 }
