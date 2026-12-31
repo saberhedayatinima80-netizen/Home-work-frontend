@@ -432,6 +432,7 @@
     equationText: document.getElementById("equationText"),
     floatingPoints: document.getElementById("floatingPoints"),
     visualHintPanel: document.getElementById("visualHintPanel"),
+    visualHintBreakdown: document.getElementById("visualHintBreakdown"),
     visualHintCaption: document.getElementById("visualHintCaption"),
     visualHintDots: document.getElementById("visualHintDots"),
     answersGrid: document.getElementById("answersGrid"),
@@ -501,7 +502,7 @@
     }, 2800);
   }
 
-  function renderDotMatrix(container, rows, cols) {
+  function renderDotMatrix(container, rows, cols, showGroupLabels) {
     const palette = ["#4f46e5", "#0d9488", "#d97706", "#e11d48", "#2563eb", "#16a34a"];
     container.innerHTML = "";
     const fragment = document.createDocumentFragment();
@@ -515,7 +516,18 @@
         dot.style.backgroundColor = color;
         rowEl.appendChild(dot);
       }
-      fragment.appendChild(rowEl);
+      if (showGroupLabels) {
+        const groupEl = document.createElement("div");
+        groupEl.className = "dot-row-group";
+        const labelEl = document.createElement("span");
+        labelEl.className = "dot-row-label";
+        labelEl.textContent = `دسته ${toFa(r + 1)}`;
+        groupEl.appendChild(labelEl);
+        groupEl.appendChild(rowEl);
+        fragment.appendChild(groupEl);
+      } else {
+        fragment.appendChild(rowEl);
+      }
     }
     container.appendChild(fragment);
   }
@@ -1365,8 +1377,24 @@
       const willShow = els.visualHintPanel.hidden;
       els.visualHintPanel.hidden = !willShow;
       if (willShow) {
-        els.visualHintCaption.textContent = `${toFa(q.a)} دسته که در هر دسته ${toFa(q.b)} نقطه هست — نقطه‌ها رو بشمار!`;
-        renderDotMatrix(els.visualHintDots, q.a, q.b);
+        els.visualHintBreakdown.innerHTML = `
+          <div class="hint-part hint-part--groups">
+            <span class="hint-part-num">${toFa(q.a)}</span>
+            <span class="hint-part-label">تعداد دسته</span>
+          </div>
+          <span class="hint-op" aria-hidden="true">×</span>
+          <div class="hint-part hint-part--members">
+            <span class="hint-part-num">${toFa(q.b)}</span>
+            <span class="hint-part-label">اعضای دسته</span>
+          </div>
+          <span class="hint-op" aria-hidden="true">=</span>
+          <div class="hint-part hint-part--unknown">
+            <span class="hint-part-num">؟</span>
+            <span class="hint-part-label">خودت بشمار</span>
+          </div>
+        `;
+        els.visualHintCaption.textContent = `${toFa(q.a)} دسته داریم و در هر دسته ${toFa(q.b)} عضو (نقطه) هست؛ نقطه‌ها رو بشمار!`;
+        renderDotMatrix(els.visualHintDots, q.a, q.b, true);
       }
     });
 
