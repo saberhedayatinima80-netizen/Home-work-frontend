@@ -164,30 +164,35 @@
   }
 
   /* ------------------------------------------------------------------------
-     ۳. تعریف ۱۲ مرحله آموزشی جدول ضرب
+     ۳. تعریف ۱۶ مرحله آموزشی و امتحان‌های قهرمانی جدول ضرب
      ------------------------------------------------------------------------ */
   const STAGES = [
-    { id: 1,  title: "جدول ضرب ۱",         subtitle: "شروع آسان و شیرین",     tables: [1],                        questionCount: 10 },
-    { id: 2,  title: "جدول ضرب ۲",         subtitle: "عددهای دوتایی و زوج",   tables: [2],                        questionCount: 10 },
-    { id: 3,  title: "جدول ضرب ۳",         subtitle: "سه‌تایی‌های باحال",      tables: [3],                        questionCount: 10 },
-    { id: 4,  title: "جدول ضرب ۴",         subtitle: "چهارتایی‌های منظم",     tables: [4],                        questionCount: 10 },
-    { id: 5,  title: "جدول ضرب ۵",         subtitle: "پنج‌تایی‌های سریع",     tables: [5],                        questionCount: 10 },
-    { id: 6,  title: "جدول ضرب ۶",         subtitle: "شش‌تایی‌های پرانرژی",   tables: [6],                        questionCount: 10 },
-    { id: 7,  title: "جدول ضرب ۷",         subtitle: "هفت‌تایی‌های قهرمان",   tables: [7],                        questionCount: 10 },
-    { id: 8,  title: "جدول ضرب ۸",         subtitle: "هشت‌تایی‌های دقیق",     tables: [8],                        questionCount: 10 },
-    { id: 9,  title: "جدول ضرب ۹",         subtitle: "راز جدول نُه",           tables: [9],                        questionCount: 10 },
-    { id: 10, title: "جدول ضرب ۱۰",        subtitle: "ده‌تایی‌های طلایی",     tables: [10],                       questionCount: 10 },
-    { id: 11, title: "چالش ترکیبی ۱ تا ۵",  subtitle: "مرور نیمه اول جدول",    tables: [1, 2, 3, 4, 5],            questionCount: 10 },
-    { id: 12, title: "آزمون قهرمانان",      subtitle: "چالش کامل ۱ تا ۱۰",     tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], questionCount: 12 }
+    { id: 1,  title: "جدول ضرب ۱",               subtitle: "شروع آسان و شیرین",            tables: [1],                        questionCount: 10 },
+    { id: 2,  title: "جدول ضرب ۲",               subtitle: "عددهای دوتایی و زوج",          tables: [2],                        questionCount: 10 },
+    { id: 3,  title: "جدول ضرب ۳",               subtitle: "سه‌تایی‌های باحال",             tables: [3],                        questionCount: 10 },
+    { id: 4,  title: "جدول ضرب ۴",               subtitle: "چهارتایی‌های منظم",            tables: [4],                        questionCount: 10 },
+    { id: 5,  title: "جدول ضرب ۵",               subtitle: "پنج‌تایی‌های سریع",            tables: [5],                        questionCount: 10 },
+    { id: 6,  title: "جدول ضرب ۶",               subtitle: "شش‌تایی‌های پرانرژی",          tables: [6],                        questionCount: 10 },
+    { id: 7,  title: "جدول ضرب ۷",               subtitle: "هفت‌تایی‌های قهرمان",          tables: [7],                        questionCount: 10 },
+    { id: 8,  title: "جدول ضرب ۸",               subtitle: "هشت‌تایی‌های دقیق",            tables: [8],                        questionCount: 10 },
+    { id: 9,  title: "جدول ضرب ۹",               subtitle: "راز جدول نُه",                  tables: [9],                        questionCount: 10 },
+    { id: 10, title: "جدول ضرب ۱۰",              subtitle: "ده‌تایی‌های طلایی",            tables: [10],                       questionCount: 10 },
+    { id: 11, title: "چالش ترکیبی ۱ تا ۵",       subtitle: "مرور نیمه اول جدول",           tables: [1, 2, 3, 4, 5],            questionCount: 10 },
+    { id: 12, title: "چالش ترکیبی ۶ تا ۱۰",      subtitle: "مرور نیمه دوم جدول",           tables: [6, 7, 8, 9, 10],           questionCount: 10 },
+    { id: 13, title: "امتحان قهرمانی ۱ (برنزی)", subtitle: "چالش جامع جدول‌ها • ۱۲ سؤال",   tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], minMultiplier: 2, questionCount: 12, isChampionship: true },
+    { id: 14, title: "امتحان قهرمانی ۲ (نقره‌ای)", subtitle: "ضرب‌های پرچالش ۳ تا ۹ • ۱۵ سؤال", tables: [3, 4, 5, 6, 7, 8, 9],      minMultiplier: 2, questionCount: 15, isChampionship: true },
+    { id: 15, title: "امتحان قهرمانی ۳ (طلایی)",  subtitle: "ضرب‌های سخت ۶ تا ۹ • ۱۵ سؤال", tables: [6, 7, 8, 9],               minMultiplier: 3, questionCount: 15, isChampionship: true },
+    { id: 16, title: "امتحان قهرمانی ۴ (جام الماس)", subtitle: "آزمون نهایی قهرمانان • ۲۰ سؤال", tables: [3, 4, 5, 6, 7, 8, 9],   minMultiplier: 3, questionCount: 20, isChampionship: true }
   ];
 
   const MAX_STARS = STAGES.length * 3;
 
   function getStudentRank(totalStars) {
-    if (totalStars >= 32) return "استاد بزرگ جدول ضرب";
-    if (totalStars >= 22) return "قهرمان طلایی ریاضی";
-    if (totalStars >= 12) return "کاوشگر باهوش ضرب";
-    if (totalStars >= 4)  return "شاگرد پرتلاش";
+    if (totalStars >= 42) return "استاد بزرگ جدول ضرب";
+    if (totalStars >= 30) return "قهرمان الماسی ریاضی";
+    if (totalStars >= 18) return "قهرمان طلایی ریاضی";
+    if (totalStars >= 8)  return "کاوشگر باهوش ضرب";
+    if (totalStars >= 3)  return "شاگرد پرتلاش";
     return "تازه‌وارد پرانرژی";
   }
 
@@ -299,11 +304,12 @@
     }
 
     const seen = new Set();
+    const minB = stage.minMultiplier || 1;
     let guard = 0;
-    while (pool.length < stage.questionCount && guard < 200) {
+    while (pool.length < stage.questionCount && guard < 400) {
       guard++;
       const a = stage.tables[Math.floor(Math.random() * stage.tables.length)];
-      const b = 1 + Math.floor(Math.random() * 10);
+      const b = minB + Math.floor(Math.random() * (10 - minB + 1));
       const key = a + "x" + b;
       if (!seen.has(key)) {
         seen.add(key);
@@ -735,6 +741,7 @@
       const card = document.createElement("article");
       card.className =
         "col-12 sm-col-6 md-col-4 lg-col-3 stage-card " +
+        (stage.isChampionship ? "is-championship " : "") +
         (completed ? "is-completed" : unlocked ? (isCurrent ? "is-current is-open" : "is-open") : "is-locked");
 
       const statusChipClass = completed
@@ -749,9 +756,11 @@
         starsHtml += `<span class="${i <= bestStars ? "star-on" : "star-off"}" aria-hidden="true">★</span>`;
       }
 
+      const badgeLabel = stage.isChampionship ? `🏆 ${toFa(stage.id)}` : toFa(stage.id);
+
       card.innerHTML = `
         <div class="stage-top">
-          <span class="stage-num-badge">${toFa(stage.id)}</span>
+          <span class="stage-num-badge">${badgeLabel}</span>
           <span class="stage-status-chip ${statusChipClass}">${statusChipText}</span>
         </div>
         <div class="stage-body">
@@ -797,6 +806,7 @@
       stageId: stage.id,
       stageTitle: stage.title,
       isReviewMode: false,
+      isChampionship: Boolean(stage.isChampionship),
       questions: buildStageQuestions(stage),
       index: 0,
       roundScore: 0,
@@ -863,7 +873,9 @@
 
     els.questionTag.textContent = session.isReviewMode
       ? "تمرین مرور اشتباه‌ها"
-      : `جدول ضرب ${toFa(q.a)}`;
+      : session.isChampionship
+        ? "🏆 امتحان قهرمانی"
+        : `جدول ضرب ${toFa(q.a)}`;
     els.equationText.textContent = `${toFa(q.a)} × ${toFa(q.b)} = ؟`;
     els.floatingPoints.classList.remove("is-popping");
     els.floatingPoints.textContent = "";

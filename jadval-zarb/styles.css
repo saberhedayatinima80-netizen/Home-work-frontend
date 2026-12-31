@@ -1009,6 +1009,26 @@ button {
   background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 130%);
 }
 
+.stage-card.is-championship:not(.is-locked):not(.is-completed) {
+  border-color: var(--color-warm);
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 130%);
+}
+
+.stage-card.is-championship:not(.is-locked) .stage-num-badge {
+  background: var(--color-warm-soft);
+  color: #92400e;
+  border: 1px solid var(--color-warm-border);
+  min-width: 58px;
+  width: auto;
+  padding-inline: 0.65rem;
+}
+
+.stage-card.is-championship.is-locked .stage-num-badge {
+  min-width: 58px;
+  width: auto;
+  padding-inline: 0.65rem;
+}
+
 .stage-card.is-locked {
   background: var(--color-surface-subtle);
   border-color: var(--color-border);
