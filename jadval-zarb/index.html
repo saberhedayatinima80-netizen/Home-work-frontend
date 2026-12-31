@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4338ca" />
+  <meta name="description" content="بازی آموزشی و سرگرم‌کننده جدول ضرب با پروفایل شخصی، مراحل متنوع و کارنامه پیشرفت برای دانش‌آموزان ایرانی" />
+  <title>قهرمان جدول ضرب | بازی آموزشی ریاضی</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="bg-blob bg-blob--1"></span>
+    <span class="bg-blob bg-blob--2"></span>
+    <span class="bg-blob bg-blob--3"></span>
+  </div>
+
+  <!-- لایه افکت جشن -->
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- اعلان شناور -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- هدر اصلی بازی (پس از ورود دانش‌آموز) -->
+  <header id="appHeader" class="app-header" hidden>
+    <div class="container">
+      <div class="header-inner">
+        <div class="header-profile">
+          <div id="headerAvatar" class="avatar-chip" aria-hidden="true"></div>
+          <div class="header-identity">
+            <div class="header-name-row">
+              <strong id="headerName" class="header-name"></strong>
+              <span id="headerRank" class="rank-badge"></span>
+            </div>
+            <div class="header-stats-row">
+              <span class="stat-pill stat-pill--star">
+                <span class="pill-icon" aria-hidden="true">★</span>
+                <span id="headerStars">۰</span>
+                <span>ستاره</span>
+              </span>
+              <span class="stat-pill stat-pill--score">
+                <span class="pill-icon" aria-hidden="true">◆</span>
+                <span id="headerScore">۰</span>
+                <span>امتیاز</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="بخش‌های اصلی بازی">
+          <button type="button" class="nav-btn is-active" data-nav="stages">
+            <span class="nav-icon" aria-hidden="true">🗺️</span>
+            <span>مراحل بازی</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="dashboard">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span>پیشرفت من</span>
+          </button>
+          <button type="button" class="nav-btn" data-nav="reference">
+            <span class="nav-icon" aria-hidden="true">📘</span>
+            <span>جدول آموزشی</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="soundToggleBtn" class="icon-btn" aria-pressed="true" title="تنظیم صدا">
+            <span id="soundIcon" aria-hidden="true">🔊</span>
+            <span id="soundLabel" class="icon-btn-label">صدا روشن</span>
+          </button>
+          <button type="button" id="switchStudentBtn" class="btn btn-soft btn-sm">
+            تغییر دانش‌آموز
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ۱. صفحه ورود و ساخت پروفایل دانش‌آموز -->
+    <section id="view-login" class="view is-active" aria-labelledby="loginTitle">
+      <div class="container">
+        <div class="grid-12 login-layout">
+          <div class="col-12 login-hero">
+            <div class="brand-pill">
+              <span aria-hidden="true">✨</span>
+              <span>آموزش شیرین و بازی‌محور ریاضی</span>
+            </div>
+            <h1 id="loginTitle" class="text-display">قهرمان جدول ضرب</h1>
+            <p class="text-body-lg login-subtitle">
+              پروفایل شخصی خودت رو بساز، مرحله‌به‌مرحله جدول ضرب رو یاد بگیر، ستاره جمع کن و پیشرفتت رو ببین!
+            </p>
+          </div>
+
+          <!-- لیست پروفایل‌های ذخیره‌شده -->
+          <div id="savedProfilesCard" class="col-12 lg-col-5 card card-elevated saved-profiles-card" hidden>
+            <div class="card-head">
+              <div>
+                <h2 class="text-h2">پروفایل‌های ثبت‌شده</h2>
+                <p class="text-sm text-muted">برای ادامه بازی، روی اسم خودت بزن</p>
+              </div>
+              <span id="savedProfilesCount" class="count-badge">۰ نفر</span>
+            </div>
+            <div id="profilesList" class="profiles-list"></div>
+          </div>
+
+          <!-- فرم ساخت پروفایل جدید -->
+          <div id="createProfileCard" class="col-12 lg-col-7 card card-elevated create-profile-card">
+            <div class="card-head">
+              <div>
+                <h2 class="text-h2">ساخت پروفایل جدید</h2>
+                <p class="text-sm text-muted">اسمت رو بنویس و دوست کارتونی خودت رو انتخاب کن</p>
+              </div>
+            </div>
+
+            <form id="createProfileForm" class="profile-form" novalidate>
+              <div class="form-field">
+                <label for="studentNameInput" class="field-label">نام دانش‌آموز</label>
+                <input
+                  id="studentNameInput"
+                  type="text"
+                  maxlength="24"
+                  autocomplete="off"
+                  placeholder="مثلاً آرش، سارا، پارسا یا نازنین"
+                  class="text-input"
+                  required
+                />
+                <p id="nameError" class="field-error" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <span class="field-label">انتخاب تصویر کارتونی</span>
+                <div id="avatarPicker" class="avatar-grid" role="radiogroup" aria-label="انتخاب تصویر کارتونی"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block">
+                <span>ورود به دنیای جدول ضرب</span>
+                <span aria-hidden="true">🚀</span>
+              </button>
+            </form>
+
+            <p class="storage-note">
+              <span aria-hidden="true">💾</span>
+              <span>امتیازها، ستاره‌ها و مراحل هر دانش‌آموز به‌صورت جداگانه روی همین دستگاه ذخیره می‌شود.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۲. صفحه انتخاب مراحل بازی -->
+    <section id="view-stages" class="view" aria-labelledby="stagesTitle" hidden>
+      <div class="container">
+        <div class="grid-12 section-stack">
+          <!-- بنر خوش‌آمد و وضعیت کلی -->
+          <div class="col-12 hero-banner card">
+            <div class="grid-12 hero-banner-grid">
+              <div class="col-12 md-col-7 hero-banner-text">
+                <span class="eyebrow-tag">نقشه سفر ریاضی</span>
+                <h1 id="stagesTitle" class="text-h1">سلام دوست باهوش!</h1>
+                <p id="stagesSubtitle" class="text-body hero-banner-desc"></p>
+                <div class="hero-actions">
+                  <button type="button" id="continueNextBtn" class="btn btn-primary btn-md">
+                    <span>شروع مرحله بعدی</span>
+                    <span aria-hidden="true">▶</span>
+                  </button>
+                  <button type="button" id="quickReviewBtn" class="btn btn-warm btn-md" hidden>
+                    <span>تمرین رفع اشکال</span>
+                    <span id="quickReviewCount" class="inline-pill">۰</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12 md-col-5 hero-progress-box">
+                <div class="progress-meta">
+                  <span class="text-sm font-bold">پیشرفت کل مراحل</span>
+                  <strong id="overallStagesLabel" class="text-sm">۰ از ۱۲ مرحله</strong>
+                </div>
+                <div class="progress-track progress-track--lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+                  <div class="progress-fill" id="overallProgressFill" style="width: 0%"></div>
+                </div>
+                <div class="mini-kpi-row">
+                  <div class="mini-kpi">
+                    <span class="mini-kpi-label">ستاره‌ها</span>
+                    <strong id="bannerStars" class="mini-kpi-value">۰ از ۳۶</strong>
+                  </div>
+                  <div class="mini-kpi">
+                    <span class="mini-kpi-label">دقت پاسخ‌ها</span>
+                    <strong id="bannerAccuracy" class="mini-kpi-value">۰٪</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- عنوان و راهنمای نقشه مراحل -->
+          <div class="col-12 section-header-row">
+            <div>
+              <h2 class="text-h2">مراحل آموزشی جدول ضرب</h2>
+              <p class="text-sm text-muted">با گرفتن حداقل ۱ ستاره در هر مرحله، مرحله بعدی برای تو باز می‌شود</p>
+            </div>
+            <div class="legend-row" aria-label="راهنمای وضعیت مراحل">
+              <span class="legend-item"><i class="dot dot--done"></i> تکمیل‌شده</span>
+              <span class="legend-item"><i class="dot dot--open"></i> آماده بازی</span>
+              <span class="legend-item"><i class="dot dot--locked"></i> قفل</span>
+            </div>
+          </div>
+
+          <!-- شبکه ۱۲ ستونه کارت‌های مراحل -->
+          <div id="stagesGrid" class="col-12 grid-12 stages-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۳. صفحه بازی و حل تمرین -->
+    <section id="view-play" class="view" aria-labelledby="playStageTitle" hidden>
+      <div class="container">
+        <div class="grid-12 play-layout">
+          <div class="col-12 lg-col-10 lg-offset-1 play-shell">
+            <!-- نوار بالای بازی -->
+            <div class="play-topbar card">
+              <button type="button" id="exitPlayBtn" class="btn btn-soft btn-sm">
+                <span aria-hidden="true">→</span>
+                <span>بازگشت به مراحل</span>
+              </button>
+
+              <div class="play-meta">
+                <h1 id="playStageTitle" class="text-h3">جدول ضرب ۲</h1>
+                <span id="playQuestionCounter" class="text-sm text-muted">سؤال ۱ از ۱۰</span>
+              </div>
+
+              <div class="play-live-badges">
+                <span id="streakBadge" class="streak-badge" hidden>
+                  <span aria-hidden="true">🔥</span>
+                  <span id="streakText">۲ پاسخ پشت‌سرهم</span>
+                </span>
+                <span class="round-score-pill">
+                  <span>امتیاز:</span>
+                  <strong id="roundScoreValue">۰</strong>
+                </span>
+              </div>
+            </div>
+
+            <!-- نوار پیشرفت سؤال‌ها -->
+            <div class="play-progress-wrap">
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="playProgressBar">
+                <div class="progress-fill progress-fill--accent" id="playProgressFill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- کارت اصلی سؤال -->
+            <div id="questionCard" class="card card-elevated question-card">
+              <div class="question-top-row">
+                <span id="questionTag" class="question-tag">تمرین جدول ضرب</span>
+                <button type="button" id="visualHintBtn" class="btn btn-ghost btn-sm">
+                  <span aria-hidden="true">💡</span>
+                  <span>راهنمایی تصویری</span>
+                </button>
+              </div>
+
+              <div class="equation-stage">
+                <div id="equationText" class="equation-display" dir="ltr" aria-live="polite">
+                  ۲ × ۳ = ؟
+                </div>
+                <div id="floatingPoints" class="floating-points" aria-hidden="true"></div>
+              </div>
+
+              <!-- راهنمای تصویری نقطه‌ای -->
+              <div id="visualHintPanel" class="visual-hint-panel" hidden>
+                <p id="visualHintCaption" class="visual-hint-caption"></p>
+                <div id="visualHintDots" class="visual-hint-dots" aria-hidden="true"></div>
+              </div>
+
+              <!-- گزینه‌های پاسخ -->
+              <div id="answersGrid" class="answers-grid" role="group" aria-label="گزینه‌های پاسخ"></div>
+
+              <!-- بازخورد فوری پاسخ -->
+              <div id="feedbackBox" class="feedback-box" role="status" aria-live="polite" hidden>
+                <div class="feedback-content">
+                  <span id="feedbackIcon" class="feedback-icon" aria-hidden="true"></span>
+                  <div>
+                    <strong id="feedbackTitle" class="feedback-title"></strong>
+                    <p id="feedbackMessage" class="feedback-message"></p>
+                  </div>
+                </div>
+                <button type="button" id="nextQuestionBtn" class="btn btn-primary btn-md" hidden>
+                  <span>سؤال بعدی</span>
+                  <span aria-hidden="true">←</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۴. صفحه نتیجه پایان مرحله -->
+    <section id="view-result" class="view" aria-labelledby="resultTitle" hidden>
+      <div class="container">
+        <div class="grid-12">
+          <div class="col-12 md-col-10 md-offset-1 lg-col-8 lg-offset-2 card card-elevated result-card">
+            <div id="resultStars" class="result-stars" aria-label="ستاره‌های کسب‌شده"></div>
+            <h1 id="resultTitle" class="text-h1 result-title">آفرین قهرمان!</h1>
+            <p id="resultSubtitle" class="text-body result-subtitle"></p>
+
+            <div id="unlockBanner" class="unlock-banner" hidden>
+              <span aria-hidden="true">🔓</span>
+              <span id="unlockBannerText">مرحله بعدی برای تو باز شد!</span>
+            </div>
+
+            <div class="grid-12 result-stats">
+              <div class="col-6 sm-col-3 result-stat-item">
+                <span class="result-stat-label">امتیاز مرحله</span>
+                <strong id="resScore" class="result-stat-value">۰</strong>
+              </div>
+              <div class="col-6 sm-col-3 result-stat-item">
+                <span class="result-stat-label">پاسخ درست</span>
+                <strong id="resCorrect" class="result-stat-value text-success">۰</strong>
+              </div>
+              <div class="col-6 sm-col-3 result-stat-item">
+                <span class="result-stat-label">پاسخ اشتباه</span>
+                <strong id="resWrong" class="result-stat-value text-danger">۰</strong>
+              </div>
+              <div class="col-6 sm-col-3 result-stat-item">
+                <span class="result-stat-label">دقت پاسخ</span>
+                <strong id="resAccuracy" class="result-stat-value">۰٪</strong>
+              </div>
+            </div>
+
+            <div id="resultMistakesBox" class="result-mistakes" hidden>
+              <h2 class="text-h3">این ضرب‌ها رو یه بار دیگه مرور کن:</h2>
+              <div id="resultMistakesList" class="mistakes-chips"></div>
+            </div>
+
+            <div class="result-actions">
+              <button type="button" id="resultNextStageBtn" class="btn btn-primary btn-lg" hidden>
+                <span>رفتن به مرحله بعدی</span>
+                <span aria-hidden="true">🚀</span>
+              </button>
+              <button type="button" id="resultReplayBtn" class="btn btn-secondary btn-lg">
+                <span>تکرار این مرحله</span>
+                <span aria-hidden="true">🔄</span>
+              </button>
+              <button type="button" id="resultStagesBtn" class="btn btn-soft btn-lg">
+                <span>بازگشت به مراحل</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۵. صفحه داشبورد پیشرفت دانش‌آموز -->
+    <section id="view-dashboard" class="view" aria-labelledby="dashboardTitle" hidden>
+      <div class="container">
+        <div class="grid-12 section-stack">
+          <div class="col-12 section-header-row">
+            <div>
+              <h1 id="dashboardTitle" class="text-h1">کارنامه و پیشرفت من</h1>
+              <p id="dashboardSubtitle" class="text-body text-muted">نگاهی به امتیازها، جدول‌های قوی و تمرین‌های نیازمند مرور</p>
+            </div>
+            <button type="button" id="dashboardBackBtn" class="btn btn-soft btn-sm">
+              <span>بازگشت به مراحل</span>
+            </button>
+          </div>
+
+          <!-- ۴ کارت شاخص اصلی در شبکه ۱۲ ستونه -->
+          <div class="col-12 sm-col-6 lg-col-3 card kpi-card kpi-card--indigo">
+            <span class="kpi-icon" aria-hidden="true">🏁</span>
+            <span class="kpi-label">مراحل تکمیل‌شده</span>
+            <strong id="dashCompletedStages" class="kpi-value">۰ از ۱۲</strong>
+            <span id="dashStagesHint" class="kpi-sub">شروع عالی!</span>
+          </div>
+
+          <div class="col-12 sm-col-6 lg-col-3 card kpi-card kpi-card--amber">
+            <span class="kpi-icon" aria-hidden="true">⭐</span>
+            <span class="kpi-label">ستاره‌های گرفته‌شده</span>
+            <strong id="dashTotalStars" class="kpi-value">۰ از ۳۶</strong>
+            <span id="dashStarsHint" class="kpi-sub">ستاره‌های درخشان</span>
+          </div>
+
+          <div class="col-12 sm-col-6 lg-col-3 card kpi-card kpi-card--teal">
+            <span class="kpi-icon" aria-hidden="true">🏆</span>
+            <span class="kpi-label">مجموع امتیازها</span>
+            <strong id="dashTotalScore" class="kpi-value">۰</strong>
+            <span id="dashRankHint" class="kpi-sub">رتبه فعلی</span>
+          </div>
+
+          <div class="col-12 sm-col-6 lg-col-3 card kpi-card kpi-card--emerald">
+            <span class="kpi-icon" aria-hidden="true">🎯</span>
+            <span class="kpi-label">دقت پاسخ‌گویی</span>
+            <strong id="dashAccuracy" class="kpi-value">۰٪</strong>
+            <span id="dashAnswersSplit" class="kpi-sub">۰ درست • ۰ اشتباه</span>
+          </div>
+
+          <!-- پیشرفت جدول ضرب ۱ تا ۱۰ -->
+          <div class="col-12 lg-col-7 card card-elevated">
+            <div class="card-head">
+              <div>
+                <h2 class="text-h2">تسلط در هر جدول ضرب</h2>
+                <p class="text-sm text-muted">ببین در کدام جدول‌ها قوی‌تر هستی و کدام‌ها تمرین بیشتر می‌خواهند</p>
+              </div>
+            </div>
+            <div id="tableMasteryList" class="mastery-list"></div>
+          </div>
+
+          <!-- ستون نقاط قوت و تمرین‌های نیازمند مرور -->
+          <div class="col-12 lg-col-5 dashboard-side">
+            <div class="card card-elevated">
+              <div class="card-head">
+                <div>
+                  <h2 class="text-h2">قوی‌ترین جدول‌های تو</h2>
+                  <p class="text-sm text-muted">جدول‌هایی که عالی بلد شدی</p>
+                </div>
+                <span aria-hidden="true" class="section-emoji">🌟</span>
+              </div>
+              <div id="strongTablesList" class="pill-wrap"></div>
+            </div>
+
+            <div class="card card-elevated">
+              <div class="card-head">
+                <div>
+                  <h2 class="text-h2">تمرین‌های نیازمند مرور</h2>
+                  <p class="text-sm text-muted">این ضرب‌ها رو دوباره تمرین کن تا کاملاً مسلط بشی</p>
+                </div>
+                <span aria-hidden="true" class="section-emoji">🔁</span>
+              </div>
+              <div id="needsPracticeList" class="practice-list"></div>
+              <button type="button" id="dashStartReviewBtn" class="btn btn-warm btn-md btn-block" hidden>
+                <span>شروع تمرین رفع اشکال</span>
+                <span aria-hidden="true">⚡</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۶. صفحه جدول ضرب آموزشی (مرور و یادگیری) -->
+    <section id="view-reference" class="view" aria-labelledby="referenceTitle" hidden>
+      <div class="container">
+        <div class="grid-12 section-stack">
+          <div class="col-12 section-header-row">
+            <div>
+              <h1 id="referenceTitle" class="text-h1">جدول ضرب آموزشی</h1>
+              <p class="text-body text-muted">عدد مورد نظرت رو انتخاب کن، ضرب‌هاش رو ببین و با شکل نقطه‌ای یاد بگیر</p>
+            </div>
+            <button type="button" id="refPracticeBtn" class="btn btn-primary btn-md">
+              <span>تمرین همین جدول</span>
+              <span aria-hidden="true">🎮</span>
+            </button>
+          </div>
+
+          <div class="col-12 card">
+            <div id="refNumberTabs" class="ref-tabs" role="tablist" aria-label="انتخاب عدد جدول ضرب"></div>
+          </div>
+
+          <div class="col-12 lg-col-7 card card-elevated">
+            <div class="card-head">
+              <h2 id="refTableHeading" class="text-h2">جدول ضرب ۲</h2>
+              <span class="text-sm text-muted">روی هر کارت بزن تا شکلش رو ببینی</span>
+            </div>
+            <div id="refFactsGrid" class="ref-facts-grid"></div>
+          </div>
+
+          <div class="col-12 lg-col-5 card card-elevated ref-visual-card">
+            <div class="card-head">
+              <div>
+                <h2 class="text-h2">نمایش تصویری ضرب</h2>
+                <p id="refVisualDesc" class="text-sm text-muted">۲ ردیف که در هر ردیف ۳ نقطه وجود دارد</p>
+              </div>
+            </div>
+            <div id="refVisualEquation" class="ref-visual-eq" dir="ltr">۲ × ۳ = ۶</div>
+            <div id="refVisualDots" class="visual-hint-dots" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p class="text-xs text-muted">
+        بازی آموزشی قهرمان جدول ضرب • طراحی‌شده برای گوشی، تبلت و رایانه با ذخیره خودکار پیشرفت هر دانش‌آموز
+      </p>
+    </div>
+  </footer>
+
+  <!-- مودال تایید حذف پروفایل -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card card card-elevated">
+      <h2 id="modalTitle" class="text-h2">حذف پروفایل دانش‌آموز</h2>
+      <p id="modalMessage" class="text-body text-muted"></p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn btn-soft btn-md">انصراف</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-danger btn-md">بله، حذف شود</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
