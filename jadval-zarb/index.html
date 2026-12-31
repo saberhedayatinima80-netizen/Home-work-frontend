@@ -8,7 +8,7 @@
   <title>قهرمان جدول ضرب | بازی آموزشی ریاضی</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="bg-decor" aria-hidden="true">
@@ -330,6 +330,10 @@
             </div>
 
             <div class="result-actions">
+              <button type="button" id="resultReportCardBtn" class="btn btn-warm btn-lg">
+                <span>کارنامه برای ارسال به معلم</span>
+                <span aria-hidden="true">📜</span>
+              </button>
               <button type="button" id="resultNextStageBtn" class="btn btn-primary btn-lg" hidden>
                 <span>رفتن به مرحله بعدی</span>
                 <span aria-hidden="true">🚀</span>
@@ -356,9 +360,15 @@
               <h1 id="dashboardTitle" class="text-h1">کارنامه و پیشرفت من</h1>
               <p id="dashboardSubtitle" class="text-body text-muted">نگاهی به امتیازها، جدول‌های قوی و تمرین‌های نیازمند مرور</p>
             </div>
-            <button type="button" id="dashboardBackBtn" class="btn btn-soft btn-sm">
-              <span>بازگشت به مراحل</span>
-            </button>
+            <div class="header-action-group">
+              <button type="button" id="dashReportCardBtn" class="btn btn-warm btn-sm">
+                <span>کارنامه برای معلم</span>
+                <span aria-hidden="true">📜</span>
+              </button>
+              <button type="button" id="dashboardBackBtn" class="btn btn-soft btn-sm">
+                <span>بازگشت به مراحل</span>
+              </button>
+            </div>
           </div>
 
           <!-- ۴ کارت شاخص اصلی در شبکه ۱۲ ستونه -->
@@ -495,7 +505,101 @@
     </div>
   </div>
 
+  <!-- مودال کارنامه آموزشی قابل تصویربرداری و ارسال به معلم -->
+  <div id="reportCardModal" class="modal-backdrop report-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportCardTitle" hidden>
+    <div class="report-modal-wrap">
+      <div id="reportCardSheet" class="report-sheet">
+        <div class="report-header">
+          <div class="report-header-text">
+            <h2 id="reportCardTitle" class="report-title">کارنامه آموزشی قهرمان جدول ضرب</h2>
+            <p id="reportCardDate" class="report-date"></p>
+          </div>
+          <div id="reportGradeStamp" class="grade-stamp grade-stamp--good">خیلی خوب</div>
+        </div>
+
+        <div class="report-student-bar">
+          <div id="reportAvatar" class="avatar-chip" aria-hidden="true"></div>
+          <div class="report-student-info">
+            <strong id="reportStudentName" class="report-student-name"></strong>
+            <span id="reportStudentRank" class="rank-badge"></span>
+          </div>
+        </div>
+
+        <div id="reportStageSection" class="report-section">
+          <h3 id="reportStageHeading" class="report-sec-title">نتیجه این مرحله</h3>
+          <div class="report-grid-4">
+            <div class="report-cell">
+              <span class="report-cell-label">مرحله</span>
+              <strong id="reportStageName" class="report-cell-value report-cell-value--sm"></strong>
+            </div>
+            <div class="report-cell">
+              <span class="report-cell-label">ستاره‌های مرحله</span>
+              <strong id="reportStageStars" class="report-cell-value report-stars-text"></strong>
+            </div>
+            <div class="report-cell">
+              <span class="report-cell-label">امتیاز مرحله</span>
+              <strong id="reportStageScore" class="report-cell-value"></strong>
+            </div>
+            <div class="report-cell">
+              <span class="report-cell-label">دقت مرحله</span>
+              <strong id="reportStageAccuracy" class="report-cell-value"></strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <h3 class="report-sec-title">عملکرد کلی در جدول ضرب</h3>
+          <div class="report-grid-4">
+            <div class="report-cell">
+              <span class="report-cell-label">مراحل تکمیل‌شده</span>
+              <strong id="reportTotalStages" class="report-cell-value"></strong>
+            </div>
+            <div class="report-cell">
+              <span class="report-cell-label">مجموع ستاره‌ها</span>
+              <strong id="reportTotalStars" class="report-cell-value"></strong>
+            </div>
+            <div class="report-cell">
+              <span class="report-cell-label">مجموع امتیاز</span>
+              <strong id="reportTotalScore" class="report-cell-value"></strong>
+            </div>
+            <div class="report-cell">
+              <span class="report-cell-label">دقت کل</span>
+              <strong id="reportTotalAccuracy" class="report-cell-value"></strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-notes-grid">
+          <div class="report-note-box report-note-box--strong">
+            <span class="report-note-title">جدول‌های قوی</span>
+            <p id="reportStrongTables" class="report-note-text"></p>
+          </div>
+          <div class="report-note-box report-note-box--weak">
+            <span class="report-note-title">نیازمند تمرین بیشتر</span>
+            <p id="reportWeakTables" class="report-note-text"></p>
+          </div>
+        </div>
+
+        <p class="report-cert-footer">تأیید عملکرد آموزشی در بازی قهرمان جدول ضرب</p>
+      </div>
+
+      <p class="report-tip">می‌تونی روی «ذخیره عکس کارنامه» بزنی یا از همین کارنامه اسکرین‌شات بگیری و برای معلمت بفرستی.</p>
+
+      <div class="report-modal-actions">
+        <button type="button" id="downloadReportBtn" class="btn btn-primary btn-md">
+          <span>ذخیره عکس کارنامه</span>
+          <span aria-hidden="true">📸</span>
+        </button>
+        <button type="button" id="shareReportBtn" class="btn btn-secondary btn-md" hidden>
+          <span>ارسال به معلم</span>
+          <span aria-hidden="true">📤</span>
+        </button>
+        <button type="button" id="closeReportBtn" class="btn btn-soft btn-md">بستن</button>
+      </div>
+    </div>
+  </div>
+
   <script src="storage.js?v=1"></script>
-  <script src="game.js?v=3"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>

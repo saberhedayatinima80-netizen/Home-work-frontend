@@ -367,6 +367,8 @@
     refTableNum: 2,
     refMultiplier: 3,
     session: null,
+    lastSessionSummary: null,
+    activeReportData: null,
     autoAdvanceTimer: null,
     toastTimer: null
   };
@@ -455,11 +457,13 @@
     resultMistakesBox: document.getElementById("resultMistakesBox"),
     resultMistakesList: document.getElementById("resultMistakesList"),
     resultNextStageBtn: document.getElementById("resultNextStageBtn"),
+    resultReportCardBtn: document.getElementById("resultReportCardBtn"),
     resultReplayBtn: document.getElementById("resultReplayBtn"),
     resultStagesBtn: document.getElementById("resultStagesBtn"),
 
     // داشبورد
     dashboardSubtitle: document.getElementById("dashboardSubtitle"),
+    dashReportCardBtn: document.getElementById("dashReportCardBtn"),
     dashboardBackBtn: document.getElementById("dashboardBackBtn"),
     dashCompletedStages: document.getElementById("dashCompletedStages"),
     dashStagesHint: document.getElementById("dashStagesHint"),
@@ -487,7 +491,31 @@
     confirmModal: document.getElementById("confirmModal"),
     modalMessage: document.getElementById("modalMessage"),
     modalCancelBtn: document.getElementById("modalCancelBtn"),
-    modalConfirmBtn: document.getElementById("modalConfirmBtn")
+    modalConfirmBtn: document.getElementById("modalConfirmBtn"),
+
+    // مودال کارنامه دانش‌آموز
+    reportCardModal: document.getElementById("reportCardModal"),
+    reportCardSheet: document.getElementById("reportCardSheet"),
+    reportCardDate: document.getElementById("reportCardDate"),
+    reportGradeStamp: document.getElementById("reportGradeStamp"),
+    reportAvatar: document.getElementById("reportAvatar"),
+    reportStudentName: document.getElementById("reportStudentName"),
+    reportStudentRank: document.getElementById("reportStudentRank"),
+    reportStageSection: document.getElementById("reportStageSection"),
+    reportStageHeading: document.getElementById("reportStageHeading"),
+    reportStageName: document.getElementById("reportStageName"),
+    reportStageStars: document.getElementById("reportStageStars"),
+    reportStageScore: document.getElementById("reportStageScore"),
+    reportStageAccuracy: document.getElementById("reportStageAccuracy"),
+    reportTotalStages: document.getElementById("reportTotalStages"),
+    reportTotalStars: document.getElementById("reportTotalStars"),
+    reportTotalScore: document.getElementById("reportTotalScore"),
+    reportTotalAccuracy: document.getElementById("reportTotalAccuracy"),
+    reportStrongTables: document.getElementById("reportStrongTables"),
+    reportWeakTables: document.getElementById("reportWeakTables"),
+    downloadReportBtn: document.getElementById("downloadReportBtn"),
+    shareReportBtn: document.getElementById("shareReportBtn"),
+    closeReportBtn: document.getElementById("closeReportBtn")
   };
 
   /* ------------------------------------------------------------------------
@@ -1031,6 +1059,23 @@
       updateHeader();
     }
 
+    const isFinalStage = Boolean(!session.isReviewMode && session.stageId === STAGES.length);
+    AppState.lastSessionSummary = {
+      stageTitle: session.stageTitle,
+      starsEarned,
+      roundScore: session.roundScore,
+      correctCount: session.correctCount,
+      wrongCount: session.wrongCount,
+      accuracy,
+      isReviewMode: Boolean(session.isReviewMode),
+      isChampionship: Boolean(session.isChampionship),
+      isFinalStage
+    };
+
+    if (isFinalStage && starsEarned >= 1) {
+      showToast("کارنامه نهایی قهرمانی آماده است! روی «کارنامه برای ارسال به معلم» بزن.");
+    }
+
     // رندر صفحه نتیجه
     els.resultStars.innerHTML = "";
     for (let i = 1; i <= 3; i++) {
@@ -1301,7 +1346,460 @@
   }
 
   /* ------------------------------------------------------------------------
-     ۱۴. رویدادها و راه‌اندازی اولیه
+     ۱۴. کارنامه آموزشی قابل تصویربرداری، دانلود و ارسال به معلم
+     ------------------------------------------------------------------------ */
+  function formatShamsiNow() {
+    try {
+      const formatter = new Intl.DateTimeFormat("fa-IR", {
+        calendar: "persian",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      return formatter.format(new Date());
+    } catch (_err) {
+      return toFa(new Date().toLocaleDateString("fa-IR"));
+    }
+  }
+
+  function getDescriptiveGrade(accuracy) {
+    if (accuracy >= 90) {
+      return { label: "خیلی خوب (عالی)", cls: "grade-stamp--excellent", color: "#15803d", bg: "#dcfce7", border: "#86efac" };
+    }
+    if (accuracy >= 75) {
+      return { label: "خیلی خوب", cls: "grade-stamp--good", color: "#4338ca", bg: "#eef2ff", border: "#c7d2fe" };
+    }
+    if (accuracy >= 60) {
+      return { label: "خوب", cls: "grade-stamp--fair", color: "#b45309", bg: "#fef3c7", border: "#fde68a" };
+    }
+    return { label: "نیاز به تلاش بیشتر", cls: "grade-stamp--retry", color: "#be123c", bg: "#ffe4e6", border: "#fda4af" };
+  }
+
+  function buildReportData(student, stageSummary) {
+    const completedCount = STAGES.filter((s) => student.stages[s.id]?.completed).length;
+    const totalAns = student.correctAnswers + student.wrongAnswers;
+    const overallAccuracy = totalAns > 0 ? Math.round((student.correctAnswers / totalAns) * 100) : 0;
+
+    const strongTables = [];
+    const weakTables = [];
+    for (let num = 1; num <= 10; num++) {
+      const stat = student.tableStats[num] || { correct: 0, wrong: 0 };
+      const sum = stat.correct + stat.wrong;
+      if (sum === 0) continue;
+      const pct = Math.round((stat.correct / sum) * 100);
+      if (pct >= 85 && stat.correct >= 4) {
+        strongTables.push(toFa(num));
+      } else if (pct < 65) {
+        weakTables.push(toFa(num));
+      }
+    }
+
+    const gradeAccuracy = stageSummary ? stageSummary.accuracy : overallAccuracy;
+    const grade = getDescriptiveGrade(gradeAccuracy);
+
+    return {
+      studentName: student.name,
+      avatarId: student.avatarId,
+      rank: getStudentRank(student.totalStars),
+      dateText: formatShamsiNow(),
+      grade,
+      stageSummary: stageSummary || null,
+      completedCount,
+      totalStages: STAGES.length,
+      totalStars: student.totalStars,
+      maxStars: MAX_STARS,
+      totalScore: student.totalScore,
+      correctAnswers: student.correctAnswers,
+      wrongAnswers: student.wrongAnswers,
+      overallAccuracy,
+      strongTablesText: strongTables.length > 0 ? `جدول‌های ${strongTables.join("، ")}` : "در حال تکمیل تمرین‌ها",
+      weakTablesText: weakTables.length > 0 ? `جدول‌های ${weakTables.join("، ")}` : "فعلاً موردی ثبت نشده"
+    };
+  }
+
+  function openReportCardModal(stageSummary) {
+    const student = Storage.getStudent(AppState.activeStudent.id);
+    if (!student) return;
+    AppState.activeStudent = student;
+
+    const data = buildReportData(student, stageSummary);
+    AppState.activeReportData = data;
+
+    const avatar = getAvatarById(data.avatarId);
+    els.reportCardDate.textContent = `تاریخ ثبت: ${data.dateText}`;
+    els.reportGradeStamp.textContent = data.grade.label;
+    els.reportGradeStamp.className = `grade-stamp ${data.grade.cls}`;
+    els.reportAvatar.innerHTML = avatar.svg;
+    els.reportStudentName.textContent = data.studentName;
+    els.reportStudentRank.textContent = data.rank;
+
+    if (data.stageSummary) {
+      els.reportStageSection.hidden = false;
+      els.reportStageHeading.textContent = data.stageSummary.isFinalStage
+        ? "نتیجه آزمون نهایی قهرمانی"
+        : data.stageSummary.isChampionship
+          ? "نتیجه امتحان قهرمانی"
+          : "نتیجه این مرحله";
+      els.reportStageName.textContent = data.stageSummary.stageTitle;
+      const filled = "★".repeat(data.stageSummary.starsEarned);
+      const empty = "☆".repeat(3 - data.stageSummary.starsEarned);
+      els.reportStageStars.textContent = filled + empty;
+      els.reportStageScore.textContent = formatFaNumber(data.stageSummary.roundScore);
+      els.reportStageAccuracy.textContent = `${toFa(data.stageSummary.accuracy)}٪`;
+    } else {
+      els.reportStageSection.hidden = true;
+    }
+
+    els.reportTotalStages.textContent = `${toFa(data.completedCount)} از ${toFa(data.totalStages)}`;
+    els.reportTotalStars.textContent = `${toFa(data.totalStars)} از ${toFa(data.maxStars)}`;
+    els.reportTotalScore.textContent = formatFaNumber(data.totalScore);
+    els.reportTotalAccuracy.textContent = `${toFa(data.overallAccuracy)}٪`;
+    els.reportStrongTables.textContent = data.strongTablesText;
+    els.reportWeakTables.textContent = data.weakTablesText;
+
+    const supportsShare = typeof navigator !== "undefined" && typeof navigator.canShare === "function";
+    els.shareReportBtn.hidden = !supportsShare;
+    els.reportCardModal.hidden = false;
+  }
+
+  function closeReportCardModal() {
+    els.reportCardModal.hidden = true;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function renderReportCardCanvas(data) {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch (_err) {
+        // ادامه با فونت پیش‌فرض
+      }
+    }
+
+    const width = 1080;
+    const height = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+
+    ctx.direction = "rtl";
+    const fontFamily = '"Vazirmatn", "Tahoma", "Segoe UI", sans-serif';
+
+    // پس‌زمینه ملایم
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, "#fffdf7");
+    bgGrad.addColorStop(0.55, "#eef2ff");
+    bgGrad.addColorStop(1, "#fef3c7");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // کارت اصلی کارنامه
+    const pad = 54;
+    const cardW = width - pad * 2;
+    const cardH = height - pad * 2;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+    ctx.shadowBlur = 38;
+    ctx.shadowOffsetY = 14;
+    drawRoundedRect(ctx, pad, pad, cardW, cardH, 42);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.restore();
+
+    drawRoundedRect(ctx, pad, pad, cardW, cardH, 42);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#4338ca";
+    ctx.stroke();
+
+    drawRoundedRect(ctx, pad + 18, pad + 18, cardW - 36, cardH - 36, 30);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fde68a";
+    ctx.stroke();
+
+    const innerX = pad + 56;
+    const innerW = cardW - 112;
+    let curY = pad + 56;
+
+    // بنر بالای کارنامه
+    const headerH = 200;
+    const hGrad = ctx.createLinearGradient(innerX, curY, innerX + innerW, curY + headerH);
+    hGrad.addColorStop(0, "#eef2ff");
+    hGrad.addColorStop(1, "#fef9c3");
+    drawRoundedRect(ctx, innerX, curY, innerW, headerH, 28);
+    ctx.fillStyle = hGrad;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#c7d2fe";
+    ctx.stroke();
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#312e81";
+    ctx.font = `900 44px ${fontFamily}`;
+    ctx.fillText("کارنامه آموزشی قهرمان جدول ضرب", innerX + innerW - 36, curY + 86);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = `700 26px ${fontFamily}`;
+    ctx.fillText(`تاریخ ثبت: ${data.dateText}`, innerX + innerW - 36, curY + 142);
+
+    // مهر ارزشیابی توصیفی
+    ctx.save();
+    const stampX = innerX + 165;
+    const stampY = curY + headerH / 2;
+    ctx.translate(stampX, stampY);
+    ctx.rotate(-0.07);
+    drawRoundedRect(ctx, -135, -42, 270, 84, 18);
+    ctx.fillStyle = data.grade.bg;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.setLineDash([10, 6]);
+    ctx.strokeStyle = data.grade.color;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.textAlign = "center";
+    ctx.fillStyle = data.grade.color;
+    ctx.font = `900 28px ${fontFamily}`;
+    ctx.fillText(data.grade.label, 0, 10);
+    ctx.restore();
+
+    curY += headerH + 34;
+
+    // نوار مشخصات دانش‌آموز
+    drawRoundedRect(ctx, innerX, curY, innerW, 118, 22);
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#dbe3ef";
+    ctx.stroke();
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `900 38px ${fontFamily}`;
+    ctx.fillText(`نام دانش‌آموز: ${data.studentName}`, innerX + innerW - 34, curY + 56);
+
+    ctx.fillStyle = "#4338ca";
+    ctx.font = `700 26px ${fontFamily}`;
+    ctx.fillText(`رتبه فعلی: ${data.rank}`, innerX + innerW - 34, curY + 96);
+
+    curY += 152;
+
+    // بخش نتیجه مرحله (در صورت باز شدن از صفحه پایان مرحله)
+    if (data.stageSummary) {
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#334155";
+      ctx.font = `800 30px ${fontFamily}`;
+      const secLabel = data.stageSummary.isFinalStage
+        ? "نتیجه آزمون نهایی قهرمانی"
+        : data.stageSummary.isChampionship
+          ? "نتیجه امتحان قهرمانی"
+          : "نتیجه این مرحله";
+      ctx.fillText(secLabel, innerX + innerW, curY + 28);
+      curY += 48;
+
+      drawRoundedRect(ctx, innerX, curY, innerW, 180, 24);
+      ctx.fillStyle = "#fffbeb";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#fde68a";
+      ctx.stroke();
+
+      const stageCols = [
+        { label: "نام مرحله", value: data.stageSummary.stageTitle, color: "#0f172a", size: 26 },
+        { label: "ستاره‌های مرحله", value: "★".repeat(data.stageSummary.starsEarned) + "☆".repeat(3 - data.stageSummary.starsEarned), color: "#f59e0b", size: 38 },
+        { label: "امتیاز مرحله", value: formatFaNumber(data.stageSummary.roundScore), color: "#4338ca", size: 38 },
+        { label: "دقت مرحله", value: `${toFa(data.stageSummary.accuracy)}٪`, color: "#15803d", size: 38 }
+      ];
+
+      const colW = innerW / 2;
+      for (let i = 0; i < 4; i++) {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const cx = innerX + innerW - colW * col - colW / 2;
+        const cy = curY + row * 86 + 34;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#475569";
+        ctx.font = `700 21px ${fontFamily}`;
+        ctx.fillText(stageCols[i].label, cx, cy);
+        ctx.fillStyle = stageCols[i].color;
+        ctx.font = `900 ${stageCols[i].size}px ${fontFamily}`;
+        ctx.fillText(stageCols[i].value, cx, cy + 38);
+      }
+
+      curY += 216;
+    }
+
+    // بخش عملکرد کلی
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#334155";
+    ctx.font = `800 30px ${fontFamily}`;
+    ctx.fillText("عملکرد کلی در جدول ضرب", innerX + innerW, curY + 28);
+    curY += 48;
+
+    const kpis = [
+      { label: "مراحل تکمیل‌شده", value: `${toFa(data.completedCount)} از ${toFa(data.totalStages)}`, accent: "#4338ca" },
+      { label: "مجموع ستاره‌ها", value: `${toFa(data.totalStars)} از ${toFa(data.maxStars)}`, accent: "#f59e0b" },
+      { label: "مجموع امتیازها", value: formatFaNumber(data.totalScore), accent: "#0f766e" },
+      { label: "دقت کل پاسخ‌ها", value: `${toFa(data.overallAccuracy)}٪`, accent: "#15803d" }
+    ];
+
+    const gap = 24;
+    const boxW = (innerW - gap) / 2;
+    const boxH = 128;
+
+    kpis.forEach((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const bx = innerX + innerW - boxW - col * (boxW + gap);
+      const by = curY + row * (boxH + 20);
+
+      drawRoundedRect(ctx, bx, by, boxW, boxH, 22);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#dbe3ef";
+      ctx.stroke();
+
+      drawRoundedRect(ctx, bx, by, boxW, 10, 5);
+      ctx.fillStyle = item.accent;
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = `700 24px ${fontFamily}`;
+      ctx.fillText(item.label, bx + boxW / 2, by + 54);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `900 40px ${fontFamily}`;
+      ctx.fillText(item.value, bx + boxW / 2, by + 102);
+    });
+
+    curY += boxH * 2 + 54;
+
+    // کادرهای جدول‌های قوی و نیازمند تمرین
+    const noteW = (innerW - gap) / 2;
+    const noteH = 112;
+
+    const strongX = innerX + innerW - noteW;
+    drawRoundedRect(ctx, strongX, curY, noteW, noteH, 20);
+    ctx.fillStyle = "#dcfce7";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#86efac";
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#14532d";
+    ctx.font = `800 24px ${fontFamily}`;
+    ctx.fillText("جدول‌های قوی:", strongX + noteW - 24, curY + 44);
+    ctx.font = `700 22px ${fontFamily}`;
+    ctx.fillText(data.strongTablesText, strongX + noteW - 24, curY + 84);
+
+    drawRoundedRect(ctx, innerX, curY, noteW, noteH, 20);
+    ctx.fillStyle = "#fef3c7";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#fde68a";
+    ctx.stroke();
+    ctx.fillStyle = "#92400e";
+    ctx.font = `800 24px ${fontFamily}`;
+    ctx.fillText("نیازمند تمرین بیشتر:", innerX + noteW - 24, curY + 44);
+    ctx.font = `700 22px ${fontFamily}`;
+    ctx.fillText(data.weakTablesText, innerX + noteW - 24, curY + 84);
+
+    // پاورقی تاییدیه کارنامه
+    const footerY = pad + cardH - 58;
+    ctx.beginPath();
+    ctx.setLineDash([8, 8]);
+    ctx.moveTo(innerX, footerY - 34);
+    ctx.lineTo(innerX + innerW, footerY - 34);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#475569";
+    ctx.font = `700 24px ${fontFamily}`;
+    ctx.fillText("تأیید عملکرد آموزشی در بازی قهرمان جدول ضرب", width / 2, footerY + 4);
+
+    return canvas;
+  }
+
+  function triggerDownloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    });
+  }
+
+  async function downloadReportCardImage() {
+    if (!AppState.activeReportData) return;
+    try {
+      const canvas = await renderReportCardCanvas(AppState.activeReportData);
+      const blob = await canvasToPngBlob(canvas);
+      if (blob) {
+        triggerDownloadBlob(blob, "karnameh-jadval-zarb.png");
+      } else {
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "karnameh-jadval-zarb.png";
+        link.click();
+      }
+      showToast("عکس کارنامه با موفقیت ذخیره شد! حالا می‌تونی برای معلمت بفرستی.");
+    } catch (_err) {
+      showToast("ذخیره خودکار عکس انجام نشد؛ لطفاً از همین کارنامه اسکرین‌شات بگیر.");
+    }
+  }
+
+  async function shareReportCardImage() {
+    if (!AppState.activeReportData) return;
+    try {
+      const canvas = await renderReportCardCanvas(AppState.activeReportData);
+      const blob = await canvasToPngBlob(canvas);
+      if (!blob) {
+        await downloadReportCardImage();
+        return;
+      }
+      const file = new File([blob], "karnameh-jadval-zarb.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "کارنامه قهرمان جدول ضرب",
+          text: `کارنامه جدول ضرب ${AppState.activeReportData.studentName}`
+        });
+      } else {
+        triggerDownloadBlob(blob, "karnameh-jadval-zarb.png");
+        showToast("عکس کارنامه ذخیره شد؛ می‌تونی در پیام‌رسان برای معلمت ارسال کنی.");
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      await downloadReportCardImage();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     ۱۵. رویدادها و راه‌اندازی اولیه
      ------------------------------------------------------------------------ */
   function escapeHtml(str) {
     return String(str)
@@ -1415,8 +1913,26 @@
       }
     });
 
+    // دکمه‌های کارنامه برای ارسال به معلم
+    els.resultReportCardBtn.addEventListener("click", () => {
+      openReportCardModal(AppState.lastSessionSummary);
+    });
+    els.dashReportCardBtn.addEventListener("click", () => {
+      openReportCardModal(null);
+    });
+    els.closeReportBtn.addEventListener("click", closeReportCardModal);
+    els.reportCardModal.addEventListener("click", (e) => {
+      if (e.target === els.reportCardModal) closeReportCardModal();
+    });
+    els.downloadReportBtn.addEventListener("click", downloadReportCardImage);
+    els.shareReportBtn.addEventListener("click", shareReportCardImage);
+
     // کلیدهای میانبر صفحه‌کلید برای لپ‌تاپ و رایانه
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !els.reportCardModal.hidden) {
+        closeReportCardModal();
+        return;
+      }
       if (AppState.currentView !== "play" || !AppState.session) return;
       if (e.key >= "1" && e.key <= "4" && !AppState.session.answered) {
         const idx = Number(e.key) - 1;
