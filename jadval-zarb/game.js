@@ -180,9 +180,9 @@
     { id: 11, title: "چالش ترکیبی ۱ تا ۵",       subtitle: "مرور نیمه اول جدول",           tables: [1, 2, 3, 4, 5],            questionCount: 10 },
     { id: 12, title: "چالش ترکیبی ۶ تا ۱۰",      subtitle: "مرور نیمه دوم جدول",           tables: [6, 7, 8, 9, 10],           questionCount: 10 },
     { id: 13, title: "امتحان قهرمانی ۱ (برنزی)", subtitle: "چالش جامع جدول‌ها • ۱۲ سؤال",   tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], minMultiplier: 2, questionCount: 12, isChampionship: true },
-    { id: 14, title: "امتحان قهرمانی ۲ (نقره‌ای)", subtitle: "ضرب‌های پرچالش ۳ تا ۹ • ۱۵ سؤال", tables: [3, 4, 5, 6, 7, 8, 9],      minMultiplier: 2, questionCount: 15, isChampionship: true },
-    { id: 15, title: "امتحان قهرمانی ۳ (طلایی)",  subtitle: "ضرب‌های سخت ۶ تا ۹ • ۱۵ سؤال", tables: [6, 7, 8, 9],               minMultiplier: 3, questionCount: 15, isChampionship: true },
-    { id: 16, title: "امتحان قهرمانی ۴ (جام الماس)", subtitle: "آزمون نهایی قهرمانان • ۲۰ سؤال", tables: [3, 4, 5, 6, 7, 8, 9],   minMultiplier: 3, questionCount: 20, isChampionship: true }
+    { id: 14, title: "امتحان قهرمانی ۲ (نقره‌ای)", subtitle: "ضرب‌های پرچالش ۳ تا ۹ • ۱۵ سؤال • ⏱ ۲ دقیقه", tables: [3, 4, 5, 6, 7, 8, 9], minMultiplier: 2, questionCount: 15, timeLimitSeconds: 120, isChampionship: true },
+    { id: 15, title: "امتحان قهرمانی ۳ (طلایی)",  subtitle: "ضرب‌های سخت ۶ تا ۹ • ۱۵ سؤال • ⏱ ۱:۴۵", tables: [6, 7, 8, 9], minMultiplier: 3, questionCount: 15, timeLimitSeconds: 105, isChampionship: true },
+    { id: 16, title: "امتحان قهرمانی ۴ (جام الماس)", subtitle: "آزمون نهایی قهرمانان • ۲۰ سؤال • ⏱ ۲ دقیقه", tables: [3, 4, 5, 6, 7, 8, 9], minMultiplier: 3, questionCount: 20, timeLimitSeconds: 120, isChampionship: true }
   ];
 
   const MAX_STARS = STAGES.length * 3;
@@ -370,6 +370,7 @@
     lastSessionSummary: null,
     activeReportData: null,
     autoAdvanceTimer: null,
+    countdownInterval: null,
     toastTimer: null
   };
 
@@ -426,6 +427,8 @@
     playQuestionCounter: document.getElementById("playQuestionCounter"),
     streakBadge: document.getElementById("streakBadge"),
     streakText: document.getElementById("streakText"),
+    timerPill: document.getElementById("timerPill"),
+    timerValue: document.getElementById("timerValue"),
     roundScoreValue: document.getElementById("roundScoreValue"),
     playProgressBar: document.getElementById("playProgressBar"),
     playProgressFill: document.getElementById("playProgressFill"),
@@ -449,6 +452,8 @@
     resultTitle: document.getElementById("resultTitle"),
     resultSubtitle: document.getElementById("resultSubtitle"),
     oneStarNotice: document.getElementById("oneStarNotice"),
+    timeResultBanner: document.getElementById("timeResultBanner"),
+    timeResultText: document.getElementById("timeResultText"),
     unlockBanner: document.getElementById("unlockBanner"),
     unlockBannerText: document.getElementById("unlockBannerText"),
     resScore: document.getElementById("resScore"),
@@ -598,8 +603,65 @@
   /* ------------------------------------------------------------------------
      ۸. مدیریت نمایش صفحه‌ها و هدر
      ------------------------------------------------------------------------ */
+  function formatClockFa(totalSeconds) {
+    const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    const mm = String(mins).padStart(2, "0");
+    const ss = String(secs).padStart(2, "0");
+    return toFa(`${mm}:${ss}`);
+  }
+
+  function stopStageTimer() {
+    if (AppState.countdownInterval) {
+      clearInterval(AppState.countdownInterval);
+      AppState.countdownInterval = null;
+    }
+  }
+
+  function updateTimerDisplay() {
+    const session = AppState.session;
+    if (!session || !session.timeLimitSeconds) return;
+    els.timerValue.textContent = formatClockFa(session.remainingSeconds);
+    els.timerPill.classList.toggle("is-urgent", session.remainingSeconds <= 10);
+    els.timerPill.classList.toggle(
+      "is-warning",
+      session.remainingSeconds > 10 && session.remainingSeconds <= 30
+    );
+  }
+
+  function startStageTimer() {
+    stopStageTimer();
+    const session = AppState.session;
+    if (!session || !session.timeLimitSeconds) {
+      els.timerPill.hidden = true;
+      return;
+    }
+    els.timerPill.hidden = false;
+    updateTimerDisplay();
+    AppState.countdownInterval = setInterval(() => {
+      if (AppState.currentView !== "play" || !AppState.session || AppState.session.answered) {
+        return;
+      }
+      AppState.session.remainingSeconds -= 1;
+      if (AppState.session.remainingSeconds <= 0) {
+        AppState.session.remainingSeconds = 0;
+        AppState.session.timedOut = true;
+        updateTimerDisplay();
+        stopStageTimer();
+        SoundEngine.playWrong();
+        finishSession();
+        return;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+
   function showView(viewName) {
     clearTimeout(AppState.autoAdvanceTimer);
+    if (viewName !== "play") {
+      stopStageTimer();
+    }
     AppState.currentView = viewName;
 
     for (const [key, section] of Object.entries(els.views)) {
@@ -854,6 +916,9 @@
       stageTitle: stage.title,
       isReviewMode: false,
       isChampionship: Boolean(stage.isChampionship),
+      timeLimitSeconds: stage.timeLimitSeconds || 0,
+      remainingSeconds: stage.timeLimitSeconds || 0,
+      timedOut: false,
       questions: buildStageQuestions(stage),
       index: 0,
       roundScore: 0,
@@ -866,6 +931,7 @@
 
     showView("play");
     renderCurrentQuestion();
+    startStageTimer();
   }
 
   function startReviewSession() {
@@ -880,6 +946,9 @@
       stageId: null,
       stageTitle: "تمرین رفع اشکال",
       isReviewMode: true,
+      timeLimitSeconds: 0,
+      remainingSeconds: 0,
+      timedOut: false,
       questions,
       index: 0,
       roundScore: 0,
@@ -890,6 +959,7 @@
       answered: false
     };
 
+    els.timerPill.hidden = true;
     showView("play");
     renderCurrentQuestion();
   }
@@ -1040,6 +1110,7 @@
   }
 
   function finishSession() {
+    stopStageTimer();
     const session = AppState.session;
     if (!session) return;
 
@@ -1109,8 +1180,24 @@
       els.resultSubtitle.textContent = "مرحله بعدی باز شد، اما بهتره دوباره این مرحله رو انجام بدی تا در این جدول ضرب کاملاً قوی بشی.";
       SoundEngine.playWin();
     } else {
-      els.resultTitle.textContent = "تلاش خوبی بود، دوباره امتحان کن!";
+      els.resultTitle.textContent = session.timedOut
+        ? "زمان امتحان به پایان رسید!"
+        : "تلاش خوبی بود، دوباره امتحان کن!";
       els.resultSubtitle.textContent = "برای باز شدن مرحله بعدی باید حداقل به ۶۰٪ سؤال‌ها درست جواب بدی. مطمئنیم دفعه بعد موفق می‌شی!";
+    }
+
+    if (session.timeLimitSeconds > 0) {
+      els.timeResultBanner.hidden = false;
+      if (session.timedOut) {
+        els.timeResultBanner.className = "time-result-banner time-result-banner--timeout";
+        els.timeResultText.textContent = `زمان امتحان تمام شد! به ${toFa(session.logs.length)} از ${toFa(total)} سؤال پاسخ دادی.`;
+      } else {
+        const elapsedSeconds = session.timeLimitSeconds - session.remainingSeconds;
+        els.timeResultBanner.className = "time-result-banner time-result-banner--ok";
+        els.timeResultText.textContent = `آفرین! امتحان را در زمان ${formatClockFa(elapsedSeconds)} از ${formatClockFa(session.timeLimitSeconds)} به پایان رساندی.`;
+      }
+    } else {
+      els.timeResultBanner.hidden = true;
     }
 
     const nextStageId = session.stageId ? session.stageId + 1 : null;

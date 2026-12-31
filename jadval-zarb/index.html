@@ -8,7 +8,7 @@
   <title>قهرمان جدول ضرب | بازی آموزشی ریاضی</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="bg-decor" aria-hidden="true">
@@ -230,6 +230,10 @@
                   <span aria-hidden="true">🔥</span>
                   <span id="streakText">۲ پاسخ پشت‌سرهم</span>
                 </span>
+                <span id="timerPill" class="timer-pill" hidden aria-live="off">
+                  <span aria-hidden="true">⏱</span>
+                  <strong id="timerValue" dir="ltr">۰۲:۰۰</strong>
+                </span>
                 <span class="round-score-pill">
                   <span>امتیاز:</span>
                   <strong id="roundScoreValue">۰</strong>
@@ -303,6 +307,11 @@
             <div id="oneStarNotice" class="retry-notice" role="note" hidden>
               <span aria-hidden="true">💡</span>
               <span>فقط ۱ ستاره گرفتی! بهتره دوباره این مرحله رو انجام بدی تا کاملاً مسلط بشی و ۲ یا ۳ ستاره بگیری.</span>
+            </div>
+
+            <div id="timeResultBanner" class="time-result-banner" hidden>
+              <span aria-hidden="true">⏱</span>
+              <span id="timeResultText"></span>
             </div>
 
             <div id="unlockBanner" class="unlock-banner" hidden>
@@ -605,6 +614,6 @@
   </div>
 
   <script src="storage.js?v=1"></script>
-  <script src="game.js?v=5"></script>
+  <script src="game.js?v=6"></script>
 </body>
 </html>
