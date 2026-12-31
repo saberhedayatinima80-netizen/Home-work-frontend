@@ -1120,6 +1120,17 @@ button {
   font-weight: 600;
 }
 
+.stage-retry-hint {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: #92400e;
+  background: var(--color-warm-soft);
+  border: 1px solid var(--color-warm-border);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.55rem;
+  line-height: 1.45;
+}
+
 /* ==========================================================================
    10. PLAY / QUIZ ARENA VIEW (صفحه بازی و تمرین)
    ========================================================================== */
@@ -1510,6 +1521,22 @@ button {
   border-radius: var(--radius-full);
   font-weight: 800;
   font-size: var(--text-sm);
+}
+
+.retry-notice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--color-warm-soft);
+  color: #92400e;
+  border: 1.5px solid var(--color-warm-border);
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  max-width: 560px;
 }
 
 .result-stats {

@@ -8,7 +8,7 @@
   <title>قهرمان جدول ضرب | بازی آموزشی ریاضی</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="bg-decor" aria-hidden="true">
@@ -299,6 +299,11 @@
             <div id="resultStars" class="result-stars" aria-label="ستاره‌های کسب‌شده"></div>
             <h1 id="resultTitle" class="text-h1 result-title">آفرین قهرمان!</h1>
             <p id="resultSubtitle" class="text-body result-subtitle"></p>
+
+            <div id="oneStarNotice" class="retry-notice" role="note" hidden>
+              <span aria-hidden="true">💡</span>
+              <span>فقط ۱ ستاره گرفتی! بهتره دوباره این مرحله رو انجام بدی تا کاملاً مسلط بشی و ۲ یا ۳ ستاره بگیری.</span>
+            </div>
 
             <div id="unlockBanner" class="unlock-banner" hidden>
               <span aria-hidden="true">🔓</span>
@@ -600,6 +605,6 @@
   </div>
 
   <script src="storage.js?v=1"></script>
-  <script src="game.js?v=4"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>

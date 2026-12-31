@@ -448,6 +448,7 @@
     resultStars: document.getElementById("resultStars"),
     resultTitle: document.getElementById("resultTitle"),
     resultSubtitle: document.getElementById("resultSubtitle"),
+    oneStarNotice: document.getElementById("oneStarNotice"),
     unlockBanner: document.getElementById("unlockBanner"),
     unlockBannerText: document.getElementById("unlockBannerText"),
     resScore: document.getElementById("resScore"),
@@ -798,6 +799,12 @@
 
       const badgeLabel = stage.isChampionship ? `🏆 ${toFa(stage.id)}` : toFa(stage.id);
 
+      const needsRetry = completed && bestStars === 1;
+      const actionBtnClass = needsRetry ? "btn-warm" : completed ? "btn-soft" : "btn-primary";
+      const retryHintHtml = needsRetry
+        ? `<p class="stage-retry-hint">💡 ۱ ستاره گرفتی؛ بهتره دوباره این مرحله رو انجام بدی</p>`
+        : "";
+
       card.innerHTML = `
         <div class="stage-top">
           <span class="stage-num-badge">${badgeLabel}</span>
@@ -811,7 +818,7 @@
         <div class="stage-foot">
           ${
             unlocked
-              ? `<button type="button" class="btn ${completed ? "btn-soft" : "btn-primary"} btn-sm btn-block stage-play-btn">
+              ? `${retryHintHtml}<button type="button" class="btn ${actionBtnClass} btn-sm btn-block stage-play-btn">
                   <span>${completed ? "تکرار مرحله" : "شروع مرحله"}</span>
                   <span aria-hidden="true">${completed ? "🔄" : "▶"}</span>
                 </button>`
@@ -1085,6 +1092,8 @@
       els.resultStars.appendChild(span);
     }
 
+    els.oneStarNotice.hidden = starsEarned !== 1;
+
     if (starsEarned === 3) {
       els.resultTitle.textContent = `بی‌نظیر بود ${AppState.activeStudent.name}!`;
       els.resultSubtitle.textContent = "همه یا تقریباً همه سؤال‌ها رو عالی جواب دادی و هر ۳ ستاره طلایی رو گرفتی!";
@@ -1096,8 +1105,8 @@
       SoundEngine.playWin();
       launchConfetti(26);
     } else if (starsEarned === 1) {
-      els.resultTitle.textContent = "خوب بود، مرحله رو قبول شدی!";
-      els.resultSubtitle.textContent = "مرحله بعدی باز شد، اما بهتره این مرحله رو یه بار دیگه هم تمرین کنی تا قوی‌تر بشی.";
+      els.resultTitle.textContent = "۱ ستاره گرفتی — بهتره دوباره تمرین کنی!";
+      els.resultSubtitle.textContent = "مرحله بعدی باز شد، اما بهتره دوباره این مرحله رو انجام بدی تا در این جدول ضرب کاملاً قوی بشی.";
       SoundEngine.playWin();
     } else {
       els.resultTitle.textContent = "تلاش خوبی بود، دوباره امتحان کن!";
